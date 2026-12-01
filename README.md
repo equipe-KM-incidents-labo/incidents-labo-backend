@@ -1,3 +1,5 @@
+![Build](https://github.com/<TON-ORG>/incidents-labo-backend/actions/workflows/ci.yml/badge.svg)
+
 # incidents-labo-api — Backend
 
 API REST de signalement et de suivi des incidents sur les postes informatiques des locaux du Cégep.
