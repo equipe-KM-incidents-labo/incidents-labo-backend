@@ -43,7 +43,7 @@ public class IncidentController {
         );
     }
 
-    @PutMapping("/{id}") //FIXED primitive obsession (ça converti tout en valeurs bruts, rends la vérifs pls dure)
+    @PutMapping("/{id}") //FIXED primitive obsession (ça converti tout en string à partir valeurs bruts, rends la vérifs pls dure, peut permettre des mauvais formats)
     public Incident modifier(@PathVariable Long id, @Valid @RequestBody IncidentRequest requete) {
         return service.modifier(
             id,
