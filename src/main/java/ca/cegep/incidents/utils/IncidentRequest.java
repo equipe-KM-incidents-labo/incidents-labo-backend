@@ -1,5 +1,6 @@
 package ca.cegep.incidents.utils;
 
+import ca.cegep.incidents.utils.enums.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -8,8 +9,8 @@ public record IncidentRequest(
     @NotBlank(message = "description obligatoire")
     String description,
 
-    @NotBlank(message = "priorité obligatoire")
-    String priorite,
+    @NotNull (message = "priorité obligatoire")
+    Priorite priorite,
 
     @NotNull(message = "identifiant obligatoire")
     Long posteId,

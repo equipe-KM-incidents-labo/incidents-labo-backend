@@ -4,6 +4,7 @@ import ca.cegep.incidents.exception.RessourceIntrouvableException;
 import ca.cegep.incidents.model.Incident;
 import ca.cegep.incidents.repository.IncidentRepository;
 import org.springframework.stereotype.Service;
+import ca.cegep.incidents.utils.enums.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -28,11 +29,11 @@ public class IncidentService {
 
     //FIXED NOTE (bogue connu, à corriger) : posteId n'est jamais validé ici contre PosteRepository.
     // Un incident peut donc être créé avec un posteId qui ne correspond à aucun poste existant.
-    public Incident creer(String description, String priorite, Long posteId, String technicienAssigne) {
+    public Incident creer(String description, Priorite priorite, Long posteId, String technicienAssigne) {
         if (description == null || description.isBlank()) {
             throw new IllegalArgumentException("La description est obligatoire");
         }
-        if (priorite == null || priorite.isBlank()) {
+        if (priorite == null) {
             throw new IllegalArgumentException("La priorité est obligatoire");
         }
         if (posteId == null) {
@@ -41,17 +42,17 @@ public class IncidentService {
         if (repository.findById(posteId) == null) {
             throw new IllegalArgumentException("Le posteId spécifié n'existe pas");
         }
-        Incident incident = new Incident(null, description, priorite, "OUVERT", posteId,
+        Incident incident = new Incident(null, description, priorite, Statut.OUVERT, posteId,
                 LocalDateTime.now(), technicienAssigne);
         return repository.save(incident);
     }
 
-    public Incident modifier(Long id, String description, String priorite, Long posteId, String technicienAssigne) {
+    public Incident modifier(Long id, String description, Priorite priorite, Long posteId, String technicienAssigne) {
         Incident incident = trouver(id);
         if (description == null || description.isBlank()) {
             throw new IllegalArgumentException("La description est obligatoire");
         }
-        if (priorite == null || priorite.isBlank()) {
+        if (priorite == null) {
             throw new IllegalArgumentException("La priorité est obligatoire");
         }
         if (posteId == null) {
@@ -69,11 +70,18 @@ public class IncidentService {
         repository.deleteById(id);
     }
 
-    // NOTE (bogue connu, à corriger) : aucune vérification n'empêche de changer le statut d'un
+    //FIXED NOTE (bogue connu, à corriger) : aucune vérification n'empêche de changer le statut d'un
     // incident déjà FERME. Un incident fermé devrait rester immuable.
     public Incident changerStatut(Long id, String nouveauStatut) {
         Incident incident = trouver(id);
-        incident.setStatut(nouveauStatut);
+        if (incident.getStatut().equals(Statut.FERME)) {
+            throw new IllegalArgumentException("l'incident est déjà fermé, impossible de changer le statut");
+        }
+        if (nouveauStatut == null || nouveauStatut.isBlank()) {
+            throw new IllegalArgumentException("Le statut est obligatoire");
+        }
+        Statut statutAAppliquer = Statut.valueOf(nouveauStatut.trim().toUpperCase());
+        incident.setStatut(statutAAppliquer);
         return repository.save(incident);
     }
 
@@ -102,15 +110,15 @@ public class IncidentService {
         }
 
         incident.setTechnicienAssigne(nomMisEnForme.toString());
-
-        if (incident.getStatut().equals("OUVERT")) {
-            incident.setStatut("ASSIGNE");
-        } else if (incident.getStatut().equals("ASSIGNE")) {
-            incident.setStatut("ASSIGNE");
-        } else if (incident.getStatut().equals("EN_COURS")) {
-            incident.setStatut("EN_COURS");
+        
+        if (incident.getStatut().equals(Statut.OUVERT)) {
+            incident.setStatut(Statut.ASSIGNE);
+        } else if (incident.getStatut().equals(Statut.ASSIGNE)) {
+            incident.setStatut(Statut.ASSIGNE);
+        } else if (incident.getStatut().equals(Statut.EN_COURS)) {
+            incident.setStatut(Statut.EN_COURS);
         } else {
-            incident.setStatut("ASSIGNE");
+            incident.setStatut(Statut.ASSIGNE);
         }
 
         System.out.println("Technicien " + incident.getTechnicienAssigne()
@@ -126,15 +134,15 @@ public class IncidentService {
      * plafonné » est répétée 3 fois). À réusiner avec des constantes nommées et un enum Priorite
      * (voir aussi le smell Primitive Obsession documenté sur {@link ca.cegep.incidents.model.Incident}).
      */
-    public int calculerDelaiCibleHeures(String priorite, int heuresEcoulees) {
+    public int calculerDelaiCibleHeures(Priorite priorite, int heuresEcoulees) {
         int delai = 0;
         if (heuresEcoulees > 0) {
-            if (priorite.equals("HAUTE")) {
+            if (priorite.equals(Priorite.HAUTE)) {
                 delai = heuresEcoulees * 2;
                 if (delai > 4) {
                     delai = 4;
                 }
-            } else if (priorite.equals("MOYENNE")) {
+            } else if (priorite.equals(Priorite.MOYENNE)) {
                 delai = heuresEcoulees * 1;
                 if (delai > 24) {
                     delai = 24;
