@@ -38,6 +38,9 @@ public class IncidentService {
         if (posteId == null) {
             throw new IllegalArgumentException("Le posteId est obligatoire");
         }
+        if (repository.findById(posteId) == null) {
+            throw new IllegalArgumentException("Le posteId spécifié n'existe pas");
+        }
         Incident incident = new Incident(null, description, priorite, "OUVERT", posteId,
                 LocalDateTime.now(), technicienAssigne);
         return repository.save(incident);

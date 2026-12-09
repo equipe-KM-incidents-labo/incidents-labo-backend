@@ -1,7 +1,10 @@
 package ca.cegep.incidents.controller;
 
+import ca.cegep.incidents.dto.IncidentRequest;
 import ca.cegep.incidents.model.Incident;
 import ca.cegep.incidents.service.IncidentService;
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,7 +16,7 @@ import java.util.Map;
 @RequestMapping("/api/incidents")
 public class IncidentController {
 
-    private final IncidentService service;
+    private final IncidentService service; 
 
     public IncidentController(IncidentService service) {
         this.service = service;
@@ -30,22 +33,25 @@ public class IncidentController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Incident creer(@RequestBody Map<String, Object> corps) {
-        String description = (String) corps.get("description");
-        String priorite = (String) corps.get("priorite");
-        Long posteId = Long.valueOf(corps.get("posteId").toString());
-        String technicienAssigne = (String) corps.get("technicienAssigne");
-        return service.creer(description, priorite, posteId, technicienAssigne);
+    @ResponseStatus(HttpStatus.CREATED) //FIXED modifier et créer ont de la logique doublée
+    public Incident creer(@Valid @RequestBody IncidentRequest requete) {
+        return service.creer(
+            requete.description(),
+            requete.priorite(),
+            requete.posteId(),
+            requete.technicienAssigne()
+        );
     }
 
-    @PutMapping("/{id}")
-    public Incident modifier(@PathVariable Long id, @RequestBody Map<String, Object> corps) {
-        String description = (String) corps.get("description");
-        String priorite = (String) corps.get("priorite");
-        Long posteId = Long.valueOf(corps.get("posteId").toString());
-        String technicienAssigne = (String) corps.get("technicienAssigne");
-        return service.modifier(id, description, priorite, posteId, technicienAssigne);
+    @PutMapping("/{id}") //FIXED primitive obsession (ça converti tout en valeurs bruts, rends la vérifs pls dure)
+    public Incident modifier(@PathVariable Long id, @Valid @RequestBody IncidentRequest requete) {
+        return service.modifier(
+            id,
+            requete.description(),
+            requete.priorite(),
+            requete.posteId(),
+            requete.technicienAssigne()
+        );
     }
 
     @PatchMapping("/{id}/statut")
