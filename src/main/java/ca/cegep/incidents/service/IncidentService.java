@@ -13,6 +13,12 @@ import java.util.List;
 @Service
 public class IncidentService {
 
+    private static final int MULTIPLICATEUR_HAUTE = 2;
+    private static final int MAX_HAUTE_HEURES = 4;
+    private static final int MULTIPLICATEUR_MOYENNE = 1;
+    private static final int MAX_MOYENNE_HEURES = 24;
+    private static final int MAX_BASSE_HEURES = 72;
+
     private final IncidentRepository repository;
 
     public IncidentService(IncidentRepository repository) {
@@ -85,20 +91,14 @@ public class IncidentService {
         return repository.save(incident);
     }
 
-    /**
+    /** FIXED
      * Assigne un technicien à un incident et met à jour son statut.
      * Code smell volontaire (semaine 6) : Long Method — cette méthode mélange validation,
      * mise en forme du nom, journalisation et transition de statut, au lieu de déléguer
      * chacune de ces responsabilités à une méthode dédiée.
      */
-    public Incident assignerTechnicien(Long id, String technicien) {
-        Incident incident = trouver(id);
-
-        if (technicien == null || technicien.isBlank()) {
-            throw new IllegalArgumentException("Le nom du technicien est obligatoire");
-        }
-
-        String nomNettoye = technicien.trim();
+    private String formatageNomTechniciens(String nom) {
+        String nomNettoye = nom.trim();
         StringBuilder nomMisEnForme = new StringBuilder();
         for (int i = 0; i < nomNettoye.length(); i++) {
             char caractere = nomNettoye.charAt(i);
@@ -108,9 +108,10 @@ public class IncidentService {
                 nomMisEnForme.append(Character.toLowerCase(caractere));
             }
         }
+        return nomMisEnForme.toString();
+    }
 
-        incident.setTechnicienAssigne(nomMisEnForme.toString());
-        
+    private void miseAJourStatutIncident (Incident incident){
         if (incident.getStatut().equals(Statut.OUVERT)) {
             incident.setStatut(Statut.ASSIGNE);
         } else if (incident.getStatut().equals(Statut.ASSIGNE)) {
@@ -120,14 +121,25 @@ public class IncidentService {
         } else {
             incident.setStatut(Statut.ASSIGNE);
         }
+    }
 
+    private void affichageAssignationIncident(Incident incident) {
         System.out.println("Technicien " + incident.getTechnicienAssigne()
                 + " assigné à l'incident #" + incident.getId());
+    }
 
+    public Incident assignerTechnicien(Long id, String technicien) {
+        Incident incident = trouver(id);
+        if (technicien == null || technicien.isBlank()) {
+            throw new IllegalArgumentException("Le nom du technicien est obligatoire");
+        }        
+        incident.setTechnicienAssigne(formatageNomTechniciens(technicien));
+        miseAJourStatutIncident(incident);
+        affichageAssignationIncident(incident);
         return repository.save(incident);
     }
 
-    /**
+    /** FIXED
      * Calcule le délai cible de résolution (en heures) selon la priorité, plafonné.
      * Deux smells volontaires (semaine 6) : nombres magiques (plafonds/facteurs codés en dur)
      * et chaîne de conditions répétée sur une String (la même structure « facteur × heures,
@@ -135,23 +147,34 @@ public class IncidentService {
      * (voir aussi le smell Primitive Obsession documenté sur {@link ca.cegep.incidents.model.Incident}).
      */
     public int calculerDelaiCibleHeures(Priorite priorite, int heuresEcoulees) {
-        int delai = 0;
-        if (heuresEcoulees > 0) {
-            if (priorite.equals(Priorite.HAUTE)) {
-                delai = heuresEcoulees * 2;
-                if (delai > 4) {
-                    delai = 4;
-                }
-            } else if (priorite.equals(Priorite.MOYENNE)) {
-                delai = heuresEcoulees * 1;
-                if (delai > 24) {
-                    delai = 24;
-                }
-            } else {
+        int delai;
+        int delaiMax;
+
+        if (priorite == null) {
+            throw new IllegalArgumentException("priorité obligatoire");
+        }
+        if (heuresEcoulees <= 0) {
+            return 0;
+        }
+
+        switch (priorite){
+            case Priorite.HAUTE:
+                delai = MULTIPLICATEUR_HAUTE * heuresEcoulees;
+                delaiMax = MAX_HAUTE_HEURES;
+                break;
+            case Priorite.MOYENNE:
+                delai = MULTIPLICATEUR_MOYENNE * heuresEcoulees;
+                delaiMax = MAX_MOYENNE_HEURES;
+                break;
+            default:
                 delai = heuresEcoulees / 2;
-                if (delai > 72) {
-                    delai = 72;
-                }
+                delaiMax = MAX_BASSE_HEURES;
+                break;
+        }
+
+        if (heuresEcoulees > 0) {
+            if (delai > delaiMax) {
+                delai = delaiMax;
             }
         }
         return delai;

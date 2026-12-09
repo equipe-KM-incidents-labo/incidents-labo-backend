@@ -3,7 +3,7 @@ package ca.cegep.incidents.model;
 import java.time.LocalDateTime;
 import ca.cegep.incidents.utils.enums.*;
 
-/**
+/** FIXED
  * MODÈLE : un incident signalé par un étudiant sur un {@link Poste} d'un local.
  * Code smell volontaire (semaine 6) : Primitive Obsession — {@code priorite} et {@code statut}
  * sont représentés par de simples {@code String} partout dans le code (modèle, service,
