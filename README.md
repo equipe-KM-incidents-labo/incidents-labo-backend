@@ -1,5 +1,4 @@
 ![Build](https://github.com/equipe-KM-incidents-labo/incidents-labo-backend/actions/workflows/ci.yml/badge.svg)
-
 # incidents-labo-api — Backend
 
 API REST de signalement et de suivi des incidents sur les postes informatiques des locaux du Cégep.
@@ -51,10 +50,6 @@ L'API démarre sur `http://localhost:8080`. La documentation interactive Swagger
 | PATCH | `/api/incidents/{id}/assigner` | Assigner un technicien |
 | DELETE | `/api/incidents/{id}` | Supprimer un incident |
 
-## État du build
-
-<!-- Remplacez OWNER/REPO par l'organisation et le dépôt réels de votre équipe -->
-![Backend CI](https://github.com/OWNER/REPO/actions/workflows/backend-ci.yml/badge.svg)
 
 ## Modèle de données
 
