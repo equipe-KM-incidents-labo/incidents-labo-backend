@@ -4,14 +4,12 @@ import ca.cegep.incidents.model.Incident;
 import ca.cegep.incidents.service.IncidentService;
 import ca.cegep.incidents.utils.IncidentRequest;
 import jakarta.validation.Valid;
-import ca.cegep.incidents.utils.enums.*;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Arrays;
 
 /** CONTRÔLEUR REST : signalement et suivi des incidents. */
 @RestController
