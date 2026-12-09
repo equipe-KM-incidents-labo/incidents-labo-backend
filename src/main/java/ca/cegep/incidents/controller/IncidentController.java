@@ -1,8 +1,8 @@
 package ca.cegep.incidents.controller;
 
-import ca.cegep.incidents.dto.IncidentRequest;
 import ca.cegep.incidents.model.Incident;
 import ca.cegep.incidents.service.IncidentService;
+import ca.cegep.incidents.utils.IncidentRequest;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;

@@ -1,4 +1,4 @@
-package ca.cegep.incidents.dto;
+package ca.cegep.incidents.utils;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

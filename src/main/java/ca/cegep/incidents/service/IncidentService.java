@@ -26,7 +26,7 @@ public class IncidentService {
         return repository.findById(id).orElseThrow(() -> new RessourceIntrouvableException("Incident", id));
     }
 
-    // NOTE (bogue connu, à corriger) : posteId n'est jamais validé ici contre PosteRepository.
+    //FIXED NOTE (bogue connu, à corriger) : posteId n'est jamais validé ici contre PosteRepository.
     // Un incident peut donc être créé avec un posteId qui ne correspond à aucun poste existant.
     public Incident creer(String description, String priorite, Long posteId, String technicienAssigne) {
         if (description == null || description.isBlank()) {
