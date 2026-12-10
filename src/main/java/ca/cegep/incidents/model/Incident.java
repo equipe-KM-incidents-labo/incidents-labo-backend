@@ -1,8 +1,9 @@
 package ca.cegep.incidents.model;
 
 import java.time.LocalDateTime;
+import ca.cegep.incidents.utils.enums.*;
 
-/**
+/** FIXED
  * MODÈLE : un incident signalé par un étudiant sur un {@link Poste} d'un local.
  * Code smell volontaire (semaine 6) : Primitive Obsession — {@code priorite} et {@code statut}
  * sont représentés par de simples {@code String} partout dans le code (modèle, service,
@@ -13,8 +14,8 @@ public class Incident {
 
     private Long id;
     private String description;
-    private String priorite; // BASSE, MOYENNE ou HAUTE
-    private String statut; // OUVERT, ASSIGNE, EN_COURS, RESOLU ou FERME
+    private Priorite priorite; // BASSE, MOYENNE ou HAUTE
+    private Statut statut; // OUVERT, ASSIGNE, EN_COURS, RESOLU ou FERME
     private Long posteId;
     private LocalDateTime dateSignalement;
     private String technicienAssigne;
@@ -22,12 +23,12 @@ public class Incident {
     public Incident() {
     }
 
-    public Incident(Long id, String description, String priorite, String statut, Long posteId,
+    public Incident(Long id, String description, Priorite priorite, Statut statut, Long posteId,
             LocalDateTime dateSignalement, String technicienAssigne) {
         this.id = id;
         this.description = description;
-        this.priorite = priorite;
-        this.statut = statut;
+        this.priorite = priorite; //priorité basse par défaut
+        this.statut = statut; //statut ouvert par défaut
         this.posteId = posteId;
         this.dateSignalement = dateSignalement;
         this.technicienAssigne = technicienAssigne;
@@ -49,19 +50,19 @@ public class Incident {
         this.description = description;
     }
 
-    public String getPriorite() {
+    public Priorite getPriorite() {
         return priorite;
     }
 
-    public void setPriorite(String priorite) {
+    public void setPriorite(Priorite priorite) {
         this.priorite = priorite;
     }
 
-    public String getStatut() {
+    public Statut getStatut() {
         return statut;
     }
 
-    public void setStatut(String statut) {
+    public void setStatut(Statut statut) {
         this.statut = statut;
     }
 
