@@ -25,12 +25,12 @@ public class IncidentService {
     private static final int MULTIPLICATEUR_MOYENNE = 1;
     private static final int MAX_MOYENNE_HEURES = 24;
     private static final int MAX_BASSE_HEURES = 72;
-    private static final List<String> TECHNICIENS = new ArrayList<String>(List.of("tech1", "tech2", "tech3"));
+    private static final List<String> TECHNICIENS = new ArrayList<String>(List.of("Tech1", "Tech2", "Tech3"));
     private final IncidentRepository repository;
     private final PosteRepository posteRepository;
     private final int maxAvantHorsService;
 
-    public IncidentService(IncidentRepository repository, PosteRepository posteRepository, @Value("${incidents.max-avant-hs}") int maxAvantHs) {
+    public IncidentService(IncidentRepository repository, PosteRepository posteRepository, @Value("${incidents.max-avant-hs:3}") int maxAvantHs) {
         this.repository = repository;
         this.posteRepository = posteRepository;
         this.maxAvantHorsService = maxAvantHs;
@@ -42,6 +42,12 @@ public class IncidentService {
 
     public Incident trouver(Long id) {
         return repository.findById(id).orElseThrow(() -> new RessourceIntrouvableException("Incident", id));
+    }
+
+    private void verifierPosteExiste(Long posteId) {
+        if (posteRepository.findById(posteId).isEmpty()) {
+            throw new RessourceIntrouvableException("Poste", posteId);
+        }
     }
 
     //FIXED NOTE (bogue connu, à corriger) : posteId n'est jamais validé ici contre PosteRepository.
@@ -56,18 +62,16 @@ public class IncidentService {
         if (posteId == null) {
             throw new IllegalArgumentException("Le posteId est obligatoire");
         }
-        if (repository.findById(posteId) == null) {
-            throw new IllegalArgumentException("Le posteId spécifié n'existe pas");
-        }
+        verifierPosteExiste(posteId);
         String technicien = technicienAssigne;
-        String statut = "OUVERT";
+        Statut statut = Statut.OUVERT;
         if (technicien == null || technicien.isBlank()) {
             technicien = choisirTechnicien();
             if (technicien != null) {
-                statut = "ASSIGNE";
+                statut = Statut.ASSIGNE;
             }
         }
-        Incident incident = new Incident(null, description, priorite, Statut.OUVERT, posteId,
+        Incident incident = new Incident(null, description, priorite, statut, posteId,
                 LocalDateTime.now(), technicien);
         //vu que la verif pour la mise hors service verifie le repository, on save avant
         Incident cree = repository.save(incident);
@@ -86,6 +90,7 @@ public class IncidentService {
         if (posteId == null) {
             throw new IllegalArgumentException("Le posteId est obligatoire");
         }
+        verifierPosteExiste(posteId);
         incident.setDescription(description);
         incident.setPriorite(priorite);
         incident.setPosteId(posteId);
@@ -106,7 +111,7 @@ public class IncidentService {
     public Incident changerStatut(Long id, String nouveauStatut) {
         Incident incident = trouver(id);
         if (incident.getStatut().equals(Statut.FERME)) {
-            throw new IllegalArgumentException("l'incident est déjà fermé, impossible de changer le statut");
+            throw new IllegalStateException("l'incident est déjà fermé, impossible de changer le statut");
         }
         if (nouveauStatut == null || nouveauStatut.isBlank()) {
             throw new IllegalArgumentException("Le statut est obligatoire");
@@ -155,6 +160,9 @@ public class IncidentService {
 
     public Incident assignerTechnicien(Long id, String technicien) {
         Incident incident = trouver(id);
+        if (incident.getStatut().equals(Statut.FERME)) {
+            throw new IllegalStateException("l'incident est déjà fermé, impossible de changer le statut");
+        }
         if (technicien == null || technicien.isBlank()) {
             throw new IllegalArgumentException("Le nom du technicien est obligatoire");
         }        
@@ -196,11 +204,8 @@ public class IncidentService {
                 delaiMax = MAX_BASSE_HEURES;
                 break;
         }
-
-        if (heuresEcoulees > 0) {
-            if (delai > delaiMax) {
-                delai = delaiMax;
-            }
+        if (delai > delaiMax) {
+            delai = delaiMax;
         }
         return delai;
     }
@@ -217,7 +222,7 @@ public class IncidentService {
         .filter(IncidentService::estActif).filter(incident -> incident.getTechnicienAssigne() != null)
         .collect(Collectors.groupingBy(Incident::getTechnicienAssigne, Collectors.counting()));
         return TECHNICIENS.stream()
-        .min(Comparator.comparingLong(TECHNICIENS -> tachesParTech.getOrDefault(TECHNICIENS, 0L)))
+        .min(Comparator.comparingLong(technicien -> tachesParTech.getOrDefault(technicien, 0L)))
         .orElse(null);
     }
 
