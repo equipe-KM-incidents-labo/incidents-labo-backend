@@ -2,7 +2,7 @@ package ca.cegep.incidents.controller;
 
 import ca.cegep.incidents.model.Incident;
 import ca.cegep.incidents.service.IncidentService;
-import ca.cegep.incidents.utils.IncidentRequest;
+import ca.cegep.incidents.utils.IncidentUtil;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
@@ -34,7 +34,7 @@ public class IncidentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED) //FIXED modifier et créer ont de la logique doublée
-    public Incident creer(@Valid @RequestBody IncidentRequest requete) {
+    public Incident creer(@Valid @RequestBody IncidentUtil requete) {
         return service.creer(
             requete.description(),
             requete.priorite(),
@@ -44,7 +44,7 @@ public class IncidentController {
     }
 
     @PutMapping("/{id}") //FIXED primitive obsession (ça converti tout en string à partir valeurs bruts, rends la vérifs pls dure, peut permettre des mauvais formats)
-    public Incident modifier(@PathVariable Long id, @Valid @RequestBody IncidentRequest requete) {
+    public Incident modifier(@PathVariable Long id, @Valid @RequestBody IncidentUtil requete) {
         return service.modifier(
             id,
             requete.description(),

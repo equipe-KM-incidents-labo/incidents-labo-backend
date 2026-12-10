@@ -3,11 +3,18 @@ package ca.cegep.incidents.service;
 import ca.cegep.incidents.exception.RessourceIntrouvableException;
 import ca.cegep.incidents.model.Incident;
 import ca.cegep.incidents.repository.IncidentRepository;
+import ca.cegep.incidents.repository.PosteRepository;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ca.cegep.incidents.utils.enums.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.Comparator;
 
 /** Logique métier des incidents. */
 @Service
@@ -18,11 +25,15 @@ public class IncidentService {
     private static final int MULTIPLICATEUR_MOYENNE = 1;
     private static final int MAX_MOYENNE_HEURES = 24;
     private static final int MAX_BASSE_HEURES = 72;
-
+    private static final List<String> TECHNICIENS = new ArrayList<String>(List.of("tech1", "tech2", "tech3"));
     private final IncidentRepository repository;
+    private final PosteRepository posteRepository;
+    private final int maxAvantHorsService;
 
-    public IncidentService(IncidentRepository repository) {
+    public IncidentService(IncidentRepository repository, PosteRepository posteRepository, @Value("${incidents.max-avant-hs}") int maxAvantHs) {
         this.repository = repository;
+        this.posteRepository = posteRepository;
+        this.maxAvantHorsService = maxAvantHs;
     }
 
     public List<Incident> lister() {
@@ -48,9 +59,20 @@ public class IncidentService {
         if (repository.findById(posteId) == null) {
             throw new IllegalArgumentException("Le posteId spécifié n'existe pas");
         }
+        String technicien = technicienAssigne;
+        String statut = "OUVERT";
+        if (technicien == null || technicien.isBlank()) {
+            technicien = choisirTechnicien();
+            if (technicien != null) {
+                statut = "ASSIGNE";
+            }
+        }
         Incident incident = new Incident(null, description, priorite, Statut.OUVERT, posteId,
-                LocalDateTime.now(), technicienAssigne);
-        return repository.save(incident);
+                LocalDateTime.now(), technicien);
+        //vu que la verif pour la mise hors service verifie le repository, on save avant
+        Incident cree = repository.save(incident);
+        verifMettreHorsService(posteId);
+        return cree;
     }
 
     public Incident modifier(Long id, String description, Priorite priorite, Long posteId, String technicienAssigne) {
@@ -68,7 +90,10 @@ public class IncidentService {
         incident.setPriorite(priorite);
         incident.setPosteId(posteId);
         incident.setTechnicienAssigne(technicienAssigne);
-        return repository.save(incident);
+        //same thing que creer
+        Incident cree = repository.save(incident);
+        verifMettreHorsService(posteId);
+        return cree;
     }
 
     public void supprimer(Long id) {
@@ -178,5 +203,42 @@ public class IncidentService {
             }
         }
         return delai;
+    }
+
+    private static boolean estActif(Incident incident) {
+        return !Statut.RESOLU.equals(incident.getStatut()) && !Statut.FERME.equals(incident.getStatut());
+    }
+
+    private String choisirTechnicien() {
+        if (TECHNICIENS.isEmpty()) {
+            return null;
+        }
+        Map<String, Long> tachesParTech = repository.findAll().stream()
+        .filter(IncidentService::estActif).filter(incident -> incident.getTechnicienAssigne() != null)
+        .collect(Collectors.groupingBy(Incident::getTechnicienAssigne, Collectors.counting()));
+        return TECHNICIENS.stream()
+        .min(Comparator.comparingLong(TECHNICIENS -> tachesParTech.getOrDefault(TECHNICIENS, 0L)))
+        .orElse(null);
+    }
+
+    private void verifMettreHorsService(Long posteId) {
+        if (maxAvantHorsService <= 0) {
+            return;
+        }
+        //liste les incidents haute priorité qui sont actifs rn
+        long hautePrioriteActifs = repository.findAll().stream()
+            .filter(incident -> posteId.equals(incident.getPosteId()))
+            .filter(incident -> Priorite.HAUTE.equals(incident.getPriorite()))
+            .filter(IncidentService::estActif).count();
+
+        if (hautePrioriteActifs >= maxAvantHorsService) {
+            posteRepository.findById(posteId).ifPresent(poste -> {
+                if (!"HORS_SERVICE".equals(poste.getEtat())) {
+                    poste.setEtat("HORS_SERVICE");
+                    posteRepository.save(poste);
+                }
+            });
+    }
+
     }
 }

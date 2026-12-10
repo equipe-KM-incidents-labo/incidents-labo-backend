@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 //Créer et modifier dans le controller ont du code dupliqué donc le DTO peut simplifier
-public record IncidentRequest(
+public record IncidentUtil(
     @NotBlank(message = "description obligatoire")
     String description,
 
