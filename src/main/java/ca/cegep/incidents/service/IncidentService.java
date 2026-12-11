@@ -41,22 +41,23 @@ public class IncidentService {
     }
 
     public String exporterCsv() {
+        //fait la first line du csv
         StringBuilder csv = new StringBuilder(ENTETE_CSV).append(FIN_DE_LIGNE_CSV);
         for (Incident incident : repository.findAll()) {
             csv.append(String.join(",",
-                    champCsv(incident.getId()),
-                    champCsv(incident.getDescription()),
-                    champCsv(incident.getPriorite()),
-                    champCsv(incident.getStatut()),
-                    champCsv(incident.getPosteId()),
-                    champCsv(incident.getDateSignalement()),
-                    champCsv(incident.getTechnicienAssigne())));
+                    faireChampCsv(incident.getId()),
+                    faireChampCsv(incident.getDescription()),
+                    faireChampCsv(incident.getPriorite()),
+                    faireChampCsv(incident.getStatut()),
+                    faireChampCsv(incident.getPosteId()),
+                    faireChampCsv(incident.getDateSignalement()),
+                    faireChampCsv(incident.getTechnicienAssigne())));
             csv.append(FIN_DE_LIGNE_CSV);
         }
             return csv.toString();
     }
 
-    static String champCsv(Object valeur) {
+    static String faireChampCsv(Object valeur) {
         if (valeur == null) {
             return "";
         }
@@ -64,7 +65,7 @@ public class IncidentService {
         if (!texte.isEmpty() && DEBUTS_DANGEREUX_CSV.indexOf(texte.charAt(0)) >= 0) {
             texte = "'" + texte; //pr pas qu'un truc qui lise les csv voit les charactères et bug
         }
-        boolean mettreGuillements = texte.contains(",") || texte.contains("\"")
+        boolean mettreGuillements = texte.contains(",") || texte.contains("\"") //pour pas que du texte avec une virgule/any symbol qui peut affecter le csv soit vu comme une autre valeur csv
                 || texte.contains("\n") || texte.contains("\r");
         return mettreGuillements ? "\"" + texte.replace("\"", "\"\"") + "\"" : texte;
     }

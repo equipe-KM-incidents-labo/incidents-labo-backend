@@ -1,15 +1,23 @@
 package ca.cegep.incidents.controller;
 
+import java.nio.charset.StandardCharsets;
+
 import ca.cegep.incidents.model.Incident;
 import ca.cegep.incidents.service.IncidentService;
 import ca.cegep.incidents.utils.IncidentUtil;
 import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 
 /** CONTRÔLEUR REST : signalement et suivi des incidents. */
 @RestController
@@ -30,6 +38,15 @@ public class IncidentController {
     @GetMapping("/{id}")
     public Incident trouver(@PathVariable Long id) {
         return service.trouver(id);
+    }
+
+    @GetMapping(value = "/export", produces = "text/csv")
+    public ResponseEntity<String> exporterIncidentsCsv() {
+        return ResponseEntity.ok()
+        .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+        .header(HttpHeaders.CONTENT_DISPOSITION,
+            ContentDisposition.attachment().filename("incidents.csv").build().toString())
+        .body(service.exporterCsv());
     }
 
     @PostMapping
