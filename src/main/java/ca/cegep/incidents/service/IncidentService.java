@@ -29,11 +29,45 @@ public class IncidentService {
     private final IncidentRepository repository;
     private final PosteRepository posteRepository;
     private final int maxAvantHorsService;
+    private static final String DEBUTS_DANGEREUX_CSV = "=+-@\t\r";
+    private static final String ENTETE_CSV = "id,description,priorite,statut,posteId,dateSignalement,technicienAssigne";
+    private static final String FIN_DE_LIGNE_CSV = "\r\n";
+
 
     public IncidentService(IncidentRepository repository, PosteRepository posteRepository, @Value("${incidents.max-avant-hs:3}") int maxAvantHs) {
         this.repository = repository;
         this.posteRepository = posteRepository;
         this.maxAvantHorsService = maxAvantHs;
+    }
+
+    public String exporterCsv() {
+        //fait la first line du csv
+        StringBuilder csv = new StringBuilder(ENTETE_CSV).append(FIN_DE_LIGNE_CSV);
+        for (Incident incident : repository.findAll()) {
+            csv.append(String.join(",",
+                    faireChampCsv(incident.getId()),
+                    faireChampCsv(incident.getDescription()),
+                    faireChampCsv(incident.getPriorite()),
+                    faireChampCsv(incident.getStatut()),
+                    faireChampCsv(incident.getPosteId()),
+                    faireChampCsv(incident.getDateSignalement()),
+                    faireChampCsv(incident.getTechnicienAssigne())));
+            csv.append(FIN_DE_LIGNE_CSV);
+        }
+            return csv.toString();
+    }
+
+    static String faireChampCsv(Object valeur) {
+        if (valeur == null) {
+            return "";
+        }
+        String texte = valeur.toString();
+        if (!texte.isEmpty() && DEBUTS_DANGEREUX_CSV.indexOf(texte.charAt(0)) >= 0) {
+            texte = "'" + texte; //pr pas qu'un truc qui lise les csv voit les charactères et bug
+        }
+        boolean mettreGuillements = texte.contains(",") || texte.contains("\"") //pour pas que du texte avec une virgule/any symbol qui peut affecter le csv soit vu comme une autre valeur csv
+                || texte.contains("\n") || texte.contains("\r");
+        return mettreGuillements ? "\"" + texte.replace("\"", "\"\"") + "\"" : texte;
     }
 
     public List<Incident> lister() {
