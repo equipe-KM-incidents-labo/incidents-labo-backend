@@ -1,5 +1,6 @@
 # Dockerfile — runtime seulement, aucune compilation ici
 FROM eclipse-temurin:21-jre-alpine
+RUN apk update && apk upgrade --no-cache
 WORKDIR /app
 
 COPY target/*.jar app.jar
