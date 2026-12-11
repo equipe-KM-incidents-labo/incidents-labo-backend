@@ -29,11 +29,44 @@ public class IncidentService {
     private final IncidentRepository repository;
     private final PosteRepository posteRepository;
     private final int maxAvantHorsService;
+    private static final String DEBUTS_DANGEREUX_CSV = "=+-@\t\r";
+    private static final String ENTETE_CSV = "id,description,priorite,statut,posteId,dateSignalement,technicienAssigne";
+    private static final String FIN_DE_LIGNE_CSV = "\r\n";
+
 
     public IncidentService(IncidentRepository repository, PosteRepository posteRepository, @Value("${incidents.max-avant-hs:3}") int maxAvantHs) {
         this.repository = repository;
         this.posteRepository = posteRepository;
         this.maxAvantHorsService = maxAvantHs;
+    }
+
+    public String exporterCsv() {
+        StringBuilder csv = new StringBuilder(ENTETE_CSV).append(FIN_DE_LIGNE_CSV);
+        for (Incident incident : repository.findAll()) {
+            csv.append(String.join(",",
+                    champCsv(incident.getId()),
+                    champCsv(incident.getDescription()),
+                    champCsv(incident.getPriorite()),
+                    champCsv(incident.getStatut()),
+                    champCsv(incident.getPosteId()),
+                    champCsv(incident.getDateSignalement()),
+                    champCsv(incident.getTechnicienAssigne())));
+            csv.append(FIN_DE_LIGNE_CSV);
+        }
+            return csv.toString();
+    }
+
+    static String champCsv(Object valeur) {
+        if (valeur == null) {
+            return "";
+        }
+        String texte = valeur.toString();
+        if (!texte.isEmpty() && DEBUTS_DANGEREUX_CSV.indexOf(texte.charAt(0)) >= 0) {
+            texte = "'" + texte; //pr pas qu'un truc qui lise les csv voit les charactères et bug
+        }
+        boolean mettreGuillements = texte.contains(",") || texte.contains("\"")
+                || texte.contains("\n") || texte.contains("\r");
+        return mettreGuillements ? "\"" + texte.replace("\"", "\"\"") + "\"" : texte;
     }
 
     public List<Incident> lister() {
