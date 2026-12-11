@@ -15,8 +15,11 @@ L'API démarre sur `http://localhost:8080`. La documentation interactive Swagger
 ## Lancer les tests
 
 ```bash
-./mvnw test
+./mvnw clean verify
 ```
+
+Le rapport JaCoCo est genere dans `target/site/jacoco/` (ouvrir `index.html`). Il est aussi publie
+comme artefact du workflow CI sous le nom `rapport-jacoco`.
 
 ## Architecture (packages)
 

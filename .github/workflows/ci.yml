@@ -31,6 +31,14 @@ jobs:
           chmod +x mvnw
           ./mvnw -B clean verify
 
+      - name: Publier le rapport JaCoCo (JDK 21)
+        if: always() && matrix.java == '21'
+        uses: actions/upload-artifact@v5
+        with:
+          name: rapport-jacoco
+          path: target/site/jacoco/
+          if-no-files-found: warn
+
       - name: Publier le .jar en artefact (JDK 21)
         if: matrix.java == '21'
         uses: actions/upload-artifact@v5
@@ -40,7 +48,7 @@ jobs:
 
   build-and-push-image:
     needs: build-and-test
-    if: always() && needs.build-and-test.result == 'success'
+    if: needs.build-and-test.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read
