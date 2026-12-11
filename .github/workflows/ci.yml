@@ -17,7 +17,10 @@ jobs:
         java: ['21', '25']
 
     steps:
-      - uses: actions/checkout@v5
+      - name: Checkout code
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v5
@@ -26,10 +29,28 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
-      - name: Build and run tests
+      - name: Cache SonarCloud packages (JDK 21)
+        if: matrix.java == '21'
+        uses: actions/cache@v4
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+
+      - name: Build and run tests (JDK 25)
+        if: matrix.java == '25'
         run: |
           chmod +x mvnw
           ./mvnw -B clean verify
+
+      - name: Build, run tests & SonarCloud analysis (JDK 21)
+        if: matrix.java == '21'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: |
+          chmod +x mvnw
+          ./mvnw -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
 
       - name: Publier le rapport JaCoCo (JDK 21)
         if: always() && matrix.java == '21'
