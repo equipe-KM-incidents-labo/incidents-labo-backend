@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "incidents-labo-backend.fullname" . }}
+  labels:
+    {{- include "incidents-labo-backend.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "incidents-labo-backend.selectorLabels" . | nindent 4 }}
+  ports:
+    - name: backend
+      port: {{ .Values.service.port }}
+      targetPort: backend
+      protocol: TCP
