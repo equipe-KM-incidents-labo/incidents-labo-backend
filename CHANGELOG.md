@@ -5,17 +5,6 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-09
-
-### Ajouté
-- Initialisation du projet Spring Boot (`incidents-labo-api`) et configuration Gitflow.
-- Ajout du `Dockerfile` (`eclipse-temurin:21-jre-alpine`) et du `.dockerignore`.
-- Mise en place du pipeline CI/CD GitHub Actions (build et tests Maven sur JDK 21 et 25, publication d'image Docker sur GHCR et création automatique de GitHub Release avec le `.jar` sur tag `v*.*.*`).
-- Ajout du `CHANGELOG.md` et du badge de statut CI dans le `README.md`.
-
-### Modifié
-- Passage de la version Java à **21** dans `pom.xml`.
-
 ## [1.1.0] - 2026-12-13
 
 ### Ajouté
@@ -26,3 +15,14 @@ Le format est basé sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/)
 
 ### Modifié
 - Adaptation du pipeline CI/CD GitHub Actions et de la construction Docker pour prendre en charge les architectures multi-plateformes (`linux/amd64` et `linux/arm64`) sur GHCR.
+
+## [1.0.0] - 2026-12-09
+
+### Ajouté
+- Initialisation du projet Spring Boot (`incidents-labo-api`) et configuration Gitflow.
+- Ajout du `Dockerfile` (`eclipse-temurin:21-jre-alpine`) et du `.dockerignore`.
+- Mise en place du pipeline CI/CD GitHub Actions (build et tests Maven sur JDK 21 et 25, publication d'image Docker sur GHCR et création automatique de GitHub Release avec le `.jar` sur tag `v*.*.*`).
+- Ajout du `CHANGELOG.md` et du badge de statut CI dans le `README.md`.
+
+### Modifié
+- Passage de la version Java à **21** dans `pom.xml`.
