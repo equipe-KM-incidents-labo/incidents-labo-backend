@@ -1,0 +1,6 @@
+apiVersion: v2
+name: incidents-labo-backend
+description: Backend projet final (Spring Boot, port 8080)
+type: application
+version: 0.1.0      
+appVersion: "1.1.0" 
