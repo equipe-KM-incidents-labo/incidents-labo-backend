@@ -1,4 +1,5 @@
 ![Build](https://github.com/equipe-KM-incidents-labo/incidents-labo-backend/actions/workflows/ci.yml/badge.svg)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=equipe-KM-incidents-labo_incidents-labo-backend&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=equipe-KM-incidents-labo_incidents-labo-backend)
 # incidents-labo-api — Backend
 
 API REST de signalement et de suivi des incidents sur les postes informatiques des locaux du Cégep.
@@ -15,8 +16,11 @@ L'API démarre sur `http://localhost:8080`. La documentation interactive Swagger
 ## Lancer les tests
 
 ```bash
-./mvnw test
+./mvnw clean verify
 ```
+
+Le rapport JaCoCo est genere dans `target/site/jacoco/` (ouvrir `index.html`). Il est aussi publie
+comme artefact du workflow CI sous le nom `rapport-jacoco`.
 
 ## Architecture (packages)
 

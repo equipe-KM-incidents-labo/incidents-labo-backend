@@ -1,6 +1,7 @@
 package ca.cegep.incidents.repository;
 
 import ca.cegep.incidents.model.Incident;
+import ca.cegep.incidents.utils.enums.*;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
@@ -24,10 +25,10 @@ public class IncidentRepository {
     private long prochainId = 1;
 
     public IncidentRepository() {
-        save(new Incident(null, "L'écran ne s'allume plus", "HAUTE", "OUVERT", 3L,
+        save(new Incident(null, "L'écran ne s'allume plus", Priorite.HAUTE, Statut.OUVERT, 3L,
                 LocalDateTime.now().minusDays(2), null));
-        save(new Incident(null, "La souris fonctionne de façon intermittente", "BASSE", "OUVERT", 1L,
-                LocalDateTime.now().minusHours(5), null));
+        save(new Incident(null, "La souris fonctionne de façon intermittente", Priorite.BASSE, Statut.OUVERT, 1L,
+                LocalDateTime.now().minusHours(5), null)); 
     }
 
     public List<Incident> findAll() {

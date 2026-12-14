@@ -33,7 +33,7 @@ public class PosteController {
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.CREATED) //même problème que dans IncidentController
     public Poste creer(@RequestBody Map<String, Object> corps) {
         String numero = (String) corps.get("numero");
         String etat = (String) corps.getOrDefault("etat", "FONCTIONNEL");

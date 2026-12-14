@@ -1,19 +1,30 @@
 package ca.cegep.incidents.controller;
 
+import java.nio.charset.StandardCharsets;
+
 import ca.cegep.incidents.model.Incident;
 import ca.cegep.incidents.service.IncidentService;
+import ca.cegep.incidents.utils.IncidentUtil;
+import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Map;
+
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
 
 /** CONTRÔLEUR REST : signalement et suivi des incidents. */
 @RestController
 @RequestMapping("/api/incidents")
 public class IncidentController {
 
-    private final IncidentService service;
+    private final IncidentService service; 
 
     public IncidentController(IncidentService service) {
         this.service = service;
@@ -29,23 +40,35 @@ public class IncidentController {
         return service.trouver(id);
     }
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Incident creer(@RequestBody Map<String, Object> corps) {
-        String description = (String) corps.get("description");
-        String priorite = (String) corps.get("priorite");
-        Long posteId = Long.valueOf(corps.get("posteId").toString());
-        String technicienAssigne = (String) corps.get("technicienAssigne");
-        return service.creer(description, priorite, posteId, technicienAssigne);
+    @GetMapping(value = "/export", produces = "text/csv")
+    public ResponseEntity<String> exporterIncidentsCsv() {
+        return ResponseEntity.ok()
+        .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
+        .header(HttpHeaders.CONTENT_DISPOSITION,
+            ContentDisposition.attachment().filename("incidents.csv").build().toString())
+        .body(service.exporterCsv());
     }
 
-    @PutMapping("/{id}")
-    public Incident modifier(@PathVariable Long id, @RequestBody Map<String, Object> corps) {
-        String description = (String) corps.get("description");
-        String priorite = (String) corps.get("priorite");
-        Long posteId = Long.valueOf(corps.get("posteId").toString());
-        String technicienAssigne = (String) corps.get("technicienAssigne");
-        return service.modifier(id, description, priorite, posteId, technicienAssigne);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED) //FIXED modifier et créer ont de la logique doublée
+    public Incident creer(@Valid @RequestBody IncidentUtil requete) {
+        return service.creer(
+            requete.description(),
+            requete.priorite(),
+            requete.posteId(),
+            requete.technicienAssigne()
+        );
+    }
+
+    @PutMapping("/{id}") //FIXED primitive obsession (ça converti tout en string à partir valeurs bruts, rends la vérifs pls dure, peut permettre des mauvais formats)
+    public Incident modifier(@PathVariable Long id, @Valid @RequestBody IncidentUtil requete) {
+        return service.modifier(
+            id,
+            requete.description(),
+            requete.priorite(),
+            requete.posteId(),
+            requete.technicienAssigne()
+        );
     }
 
     @PatchMapping("/{id}/statut")
